@@ -222,22 +222,27 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
     table.appendChild(tbody);section.appendChild(table);return section;
   }
   async function loadRecords() {
-    const host=document.getElementById('dc-admin-records'); host.textContent='Loading records…';
+    const host=document.getElementById('dc-admin-records'); host.textContent='Loading applications and enquiries…';
     const specs=[
-      ['Audition applications','auditions','full_name,phone,email,city,role_applied,status,created_at',[['full_name','Name'],['phone','Phone'],['email','Email'],['city','City'],['role_applied','Role'],['status','Status']]],
-      ['Sponsor enquiries','sponsors','brand_name,contact_person,phone,email,notes,status,created_at',[['brand_name','Brand'],['contact_person','Contact'],['phone','Phone'],['email','Email'],['notes','Interest / Notes'],['status','Status']]],
-      ['Investor enquiries','investors','name,company,phone,email,investment_range,status,created_at',[['name','Name'],['company','Company'],['phone','Phone'],['email','Email'],['investment_range','Range'],['status','Status']]],
-      ['General enquiries','enquiries','name,contact,subject,message,status,created_at',[['name','Name'],['contact','Contact'],['subject','Subject'],['message','Message'],['status','Status']]]
+      ['Audition applications','auditions',[['full_name','Artist Name'],['phone','Phone'],['email','Email'],['city','City'],['role_applied','Applied Role'],['experience','Experience'],['portfolio_url','Portfolio / Showreel'],['message','Additional Details'],['status','Status'],['created_at','Submitted At']]],
+      ['Sponsor enquiries','sponsors',[['brand_name','Brand / Company'],['contact_person','Contact Person'],['phone','Phone'],['email','Email'],['sponsorship_amount','Sponsorship Amount'],['project_name','Project'],['notes','Interest / Notes'],['status','Status'],['created_at','Submitted At']]],
+      ['Investor enquiries','investors',[['name','Name'],['company','Company'],['phone','Phone'],['email','Email'],['investment_range','Investment Range'],['message','Message'],['status','Status'],['created_at','Submitted At']]],
+      ['General enquiries','enquiries',[['name','Name'],['contact','Contact'],['subject','Subject'],['message','Message'],['status','Status'],['created_at','Submitted At']]]
     ];
-    const results=await Promise.all([
+    await Promise.all([
       countRows('production_projects','dc-count-projects'),countRows('auditions','dc-count-auditions'),
       countRows('sponsors','dc-count-sponsors'),countRows('investors','dc-count-investors')
     ]);
     host.replaceChildren();
     for (const spec of specs) {
-      const {data,error}=await client.from(spec[1]).select(spec[2]).order('created_at',{ascending:false}).limit(10);
+      const {data,error}=await client.from(spec[1]).select('*').order('created_at',{ascending:false}).limit(100);
       if(error){const p=document.createElement('p');p.className='notice';p.textContent=spec[0]+': '+error.message;host.appendChild(p);}
-      else host.appendChild(makeTable(spec[0],data,spec[3]));
+      else {
+        const section=makeTable(spec[0],data,spec[2]);
+        const note=document.createElement('p');note.className='notice';
+        note.textContent='Showing '+(data||[]).length+' most recent records (maximum 100).';
+        section.appendChild(note);host.appendChild(section);
+      }
     }
   }
   const projectForm=document.getElementById('dc-project-form');
