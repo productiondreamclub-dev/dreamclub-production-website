@@ -127,7 +127,7 @@ if(menuToggle&&primaryLinks){
  }));
 }
 const lang=document.getElementById('language');lang.addEventListener('change',()=>{const l=lang.value;document.documentElement.lang=l;document.querySelectorAll('[data-en]').forEach(el=>{el.innerHTML=el.dataset[l]||el.dataset.en;});});
-document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);let msg='DREAMCLUB PRODUCTION — '+form.dataset.form+' Enquiry%0A';for(const [k,v] of data.entries())msg+=encodeURIComponent(k+': '+v)+'%0A';const toast=form.querySelector('.toast');if(WHATSAPP_NUMBER.includes('X')){toast.textContent='Form preview complete. Add the official WhatsApp number in the website code to send enquiries.';toast.classList.add('show');return;}window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+msg,'_blank');toast.textContent='WhatsApp opened with your enquiry details. Please press Send in WhatsApp.';toast.classList.add('show');form.reset();}));
+document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;const toast=form.querySelector('.toast');const data=Object.fromEntries(new FormData(form).entries());const db=window.dcSupabaseClient;if(!db){toast.textContent='Database connection is not ready. Please refresh and try again.';toast.classList.add('show');return;}const splitContact=value=>{const v=(value||'').trim();return v.includes('@')?{email:v,phone:null}:{email:null,phone:v||null};};let table,payload;if(form.dataset.form==='Audition'){table='auditions';payload={full_name:(data.name||'').trim(),phone:(data.phone||'').trim(),email:(data.email||'').trim()||null,city:(data.city||'').trim()||null,role_applied:data.role||'Actor',experience:(data.experience||'').trim()||null,portfolio_url:(data.portfolio||'').trim()||null,message:data.age?'Age: '+data.age:null};}else if(form.dataset.form==='Sponsor'){table='sponsors';const contact=splitContact(data.contact);payload={brand_name:(data.company||'').trim(),contact_person:(data.name||'').trim(),phone:contact.phone,email:contact.email,sponsorship_amount:null,project_name:null,notes:'Interest: '+(data.interest||'Not specified')};}else if(form.dataset.form==='Investor'){table='investors';const contact=splitContact(data.contact);payload={name:(data.name||'').trim(),company:null,phone:contact.phone,email:contact.email,investment_range:data.range||null,message:(data.message||'').trim()||null};}else{table='enquiries';payload={name:(data.name||'').trim(),contact:(data.contact||'').trim(),subject:'Website contact enquiry',message:(data.message||'').trim()};}const submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=true;submit.dataset.originalText=submit.textContent;submit.textContent='Submitting…';}try{const {error}=await db.from(table).insert(payload);if(error)throw error;toast.textContent='Thank you! Your '+form.dataset.form.toLowerCase()+' enquiry has been submitted successfully.';toast.classList.add('show');form.reset();}catch(error){toast.textContent='Submission failed: '+(error.message||'Please try again later.');toast.classList.add('show');}finally{if(submit){submit.disabled=false;submit.textContent=submit.dataset.originalText||'Submit';}}}));
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -144,6 +144,7 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
     statusEl.classList.add('error'); return;
   }
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  window.dcSupabaseClient = client;
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   const setStatus = (message, type) => { statusEl.textContent = message; statusEl.className = 'dc-status' + (type ? ' '+type : ''); };
@@ -199,10 +200,10 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
   async function loadRecords() {
     const host=document.getElementById('dc-admin-records'); host.textContent='Loading records…';
     const specs=[
-      ['Audition applications','auditions','full_name,phone,email,role_applied,status,created_at',[['full_name','Name'],['phone','Phone'],['role_applied','Role'],['status','Status']]],
-      ['Sponsor enquiries','sponsors','brand_name,contact_person,email,sponsorship_amount,status,created_at',[['brand_name','Brand'],['contact_person','Contact'],['email','Email'],['status','Status']]],
-      ['Investor enquiries','investors','name,company,email,investment_range,status,created_at',[['name','Name'],['company','Company'],['investment_range','Range'],['status','Status']]],
-      ['General enquiries','enquiries','name,contact,subject,status,created_at',[['name','Name'],['contact','Contact'],['subject','Subject'],['status','Status']]]
+      ['Audition applications','auditions','full_name,phone,email,city,role_applied,status,created_at',[['full_name','Name'],['phone','Phone'],['email','Email'],['city','City'],['role_applied','Role'],['status','Status']]],
+      ['Sponsor enquiries','sponsors','brand_name,contact_person,phone,email,notes,status,created_at',[['brand_name','Brand'],['contact_person','Contact'],['phone','Phone'],['email','Email'],['notes','Interest / Notes'],['status','Status']]],
+      ['Investor enquiries','investors','name,company,phone,email,investment_range,status,created_at',[['name','Name'],['company','Company'],['phone','Phone'],['email','Email'],['investment_range','Range'],['status','Status']]],
+      ['General enquiries','enquiries','name,contact,subject,message,status,created_at',[['name','Name'],['contact','Contact'],['subject','Subject'],['message','Message'],['status','Status']]]
     ];
     const results=await Promise.all([
       countRows('production_projects','dc-count-projects'),countRows('auditions','dc-count-auditions'),
