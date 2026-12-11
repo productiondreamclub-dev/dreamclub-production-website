@@ -73,6 +73,24 @@
 </form>
 <div id="dc-admin-workspace" hidden>
 <div class="dc-admin-toolbar"><div><strong id="dc-admin-identity">Administrator</strong><small>Authenticated production workspace</small></div><button class="btn outline" id="dc-logout-button" type="button">Sign out</button></div>
+<section class="dc-record-group dc-project-manager">
+<h3>Projects Management</h3>
+<p class="notice">Add and manage Dreamclub films, serials and webseries.</p>
+<form id="dc-project-form" class="dc-project-form">
+<input type="hidden" id="dc-project-id">
+<div class="field"><label for="dc-project-title">Project title *</label><input id="dc-project-title" required maxlength="160" placeholder="e.g. Tuzyachsathi"></div>
+<div class="field"><label for="dc-project-type">Project type *</label><select id="dc-project-type" required><option value="Marathi Serial">Marathi Serial</option><option value="Webseries">Webseries</option><option value="Film">Film</option><option value="Short Film">Short Film</option><option value="Other">Other</option></select></div>
+<div class="field"><label for="dc-project-language">Language</label><input id="dc-project-language" value="Marathi" maxlength="60"></div>
+<div class="field"><label for="dc-project-status">Status</label><select id="dc-project-status"><option>In Development</option><option>Pre-Production</option><option>In Production</option><option>Post-Production</option><option>Completed</option><option>Released</option><option>On Hold</option></select></div>
+<div class="field"><label for="dc-project-release">Release date</label><input id="dc-project-release" type="date"></div>
+<div class="field"><label for="dc-project-poster">Poster image URL</label><input id="dc-project-poster" type="url" placeholder="https://..."></div>
+<div class="field"><label for="dc-project-synopsis">Synopsis / Description</label><textarea id="dc-project-synopsis" rows="4" maxlength="5000" placeholder="Project description"></textarea></div>
+<div class="dc-project-actions"><button class="btn" id="dc-project-save" type="submit">Add Project</button><button class="btn outline" id="dc-project-cancel" type="button" hidden>Cancel edit</button></div>
+<div id="dc-project-status-message" class="dc-status" role="status" aria-live="polite"></div>
+</form>
+<div class="dc-admin-toolbar"><h4>Project List</h4><button class="btn outline" id="dc-project-refresh" type="button">Refresh projects</button></div>
+<div id="dc-project-list" class="dc-records"><p class="notice">Loading projects…</p></div>
+</section>
 <div class="admin-stats" id="dc-admin-stats">
 <article class="admin-stat"><span class="admin-stat-icon">🎬</span><div><small>PROJECTS</small><strong id="dc-count-projects">—</strong><span>Database records</span></div></article>
 <article class="admin-stat"><span class="admin-stat-icon">🎭</span><div><small>AUDITIONS</small><strong id="dc-count-auditions">—</strong><span>Applications received</span></div></article>
@@ -86,7 +104,7 @@
 </div>
 </div></section>
 <style>
-.dc-admin-card{max-width:900px;margin:0 auto}.dc-status{padding:12px 14px;border:1px solid rgba(212,175,55,.35);border-radius:12px;margin-bottom:18px;color:var(--text,#eee)}.dc-status.error{border-color:#b94a48;color:#ffb5b5}.dc-status.ok{border-color:#27885b;color:#a7e6c3}.dc-login-form{max-width:560px}.dc-admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0;flex-wrap:wrap}.dc-admin-toolbar small{display:block;color:#aaa;margin-top:5px}.dc-records{overflow-x:auto}.dc-record-table{width:100%;border-collapse:collapse;min-width:560px}.dc-record-table th,.dc-record-table td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left;font-size:14px}.dc-record-table th{color:#d9b85b}.dc-record-table td{color:#ddd}.dc-record-group{margin:22px 0}.dc-record-group h4{color:#d9b85b;margin-bottom:8px}.dc-admin-card [hidden]{display:none!important}
+.dc-admin-card{max-width:900px;margin:0 auto}.dc-project-form{padding:16px;border:1px solid rgba(212,175,55,.2);border-radius:14px;margin:14px 0}.dc-project-form .field{margin:12px 0}.dc-project-form input,.dc-project-form select,.dc-project-form textarea{width:100%;box-sizing:border-box}.dc-project-actions{display:flex;gap:10px;flex-wrap:wrap}.dc-project-actions button[hidden]{display:none!important}.dc-project-row-actions{display:flex;gap:8px;flex-wrap:wrap}.dc-project-row-actions button{padding:7px 10px;font-size:13px}.dc-status{padding:12px 14px;border:1px solid rgba(212,175,55,.35);border-radius:12px;margin-bottom:18px;color:var(--text,#eee)}.dc-status.error{border-color:#b94a48;color:#ffb5b5}.dc-status.ok{border-color:#27885b;color:#a7e6c3}.dc-login-form{max-width:560px}.dc-admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0;flex-wrap:wrap}.dc-admin-toolbar small{display:block;color:#aaa;margin-top:5px}.dc-records{overflow-x:auto}.dc-record-table{width:100%;border-collapse:collapse;min-width:560px}.dc-record-table th,.dc-record-table td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left;font-size:14px}.dc-record-table th{color:#d9b85b}.dc-record-table td{color:#ddd}.dc-record-group{margin:22px 0}.dc-record-group h4{color:#d9b85b;margin-bottom:8px}.dc-admin-card [hidden]{display:none!important}
 </style>
 <section class="section alt" id="contact"><div class="wrap"><div class="head"><div class="eyebrow">Let's create something meaningful</div><h2>Contact <span class="gold">Us</span></h2><p>For production, casting, sponsorship and business enquiries.</p></div><div class="grid"><div class="card"><h3>Get in touch</h3><p><strong>Director:</strong> <a href="tel:+919372689701">Rushikesh Masurkar – +91 93726 89701</a></p><p><strong>Producer:</strong> <a href="tel:+919309595927">Divyansh Acharya – +91 93095 95927</a></p><p><strong>Email:</strong> <a href="mailto:productiondreamclub@gmail.com">productiondreamclub@gmail.com</a></p><p><strong>Website:</strong> <a href="https://www.dreamclubproduction.com" target="_blank" rel="noopener">www.dreamclubproduction.com</a></p><p><strong>GitHub Website:</strong> <a href="https://productiondreamclub-dev.github.io/dreamclub-production-website/" target="_blank" rel="noopener">productiondreamclub-dev.github.io/dreamclub-production-website</a></p><p>Location: Kudal, Sindhudurg, Maharashtra, India</p><a class="btn" href="https://wa.me/919372689701" target="_blank" rel="noopener">WhatsApp Director</a> <a class="btn outline" href="https://wa.me/919309595927" target="_blank" rel="noopener">WhatsApp Producer</a></div><div class="card"><h3>Quick Enquiry</h3><form data-form="Contact"><div class="field"><label>Your Name *</label><input name="name" required></div><div class="field"><label>Phone or Email *</label><input name="contact" required></div><div class="field"><label>Message *</label><textarea name="message" required></textarea></div><button class="btn" type="submit">Send Enquiry</button><div class="toast"></div></form></div><div class="card"><h3>Official Channels</h3><p>Instagram • YouTube • Facebook</p><p class="muted">Add verified social profile links before publishing.</p></div></div></div></section>
 </main>
@@ -187,7 +205,7 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
       ['General enquiries','enquiries','name,contact,subject,status,created_at',[['name','Name'],['contact','Contact'],['subject','Subject'],['status','Status']]]
     ];
     const results=await Promise.all([
-      countRows('projects','dc-count-projects'),countRows('auditions','dc-count-auditions'),
+      countRows('production_projects','dc-count-projects'),countRows('auditions','dc-count-auditions'),
       countRows('sponsors','dc-count-sponsors'),countRows('investors','dc-count-investors')
     ]);
     host.replaceChildren();
@@ -197,6 +215,96 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
       else host.appendChild(makeTable(spec[0],data,spec[3]));
     }
   }
+  const projectForm=document.getElementById('dc-project-form');
+  const projectMessage=document.getElementById('dc-project-status-message');
+  const projectSave=document.getElementById('dc-project-save');
+  const projectCancel=document.getElementById('dc-project-cancel');
+  const projectList=document.getElementById('dc-project-list');
+  const projectField=id=>document.getElementById(id);
+  function projectNotice(message,type){
+    projectMessage.textContent=message;
+    projectMessage.className='dc-status'+(type?' '+type:'');
+  }
+  function resetProjectForm(){
+    projectForm.reset();projectField('dc-project-id').value='';
+    projectField('dc-project-language').value='Marathi';
+    projectSave.textContent='Add Project';projectCancel.hidden=true;
+    projectNotice('Add a new production project.');
+  }
+  function projectCell(row,key){
+    const td=document.createElement('td');
+    td.textContent=row[key]===null||row[key]===undefined||row[key]===''?'—':String(row[key]);
+    return td;
+  }
+  async function loadProjects(){
+    projectList.textContent='Loading projects…';
+    const {data,error}=await client.from('production_projects').select('*').order('created_at',{ascending:false});
+    if(error){projectList.textContent='Could not load projects: '+error.message;return;}
+    if(!data.length){projectList.textContent='No projects added yet. Use the form above to add your first project.';return;}
+    const table=document.createElement('table');table.className='dc-record-table';
+    const head=document.createElement('thead');const headerRow=document.createElement('tr');
+    ['Project','Type','Status','Language','Actions'].forEach(label=>{const th=document.createElement('th');th.textContent=label;headerRow.appendChild(th);});
+    head.appendChild(headerRow);table.appendChild(head);
+    const body=document.createElement('tbody');
+    data.forEach(project=>{
+      const tr=document.createElement('tr');
+      tr.appendChild(projectCell(project,'title'));tr.appendChild(projectCell(project,'project_type'));
+      tr.appendChild(projectCell(project,'status'));tr.appendChild(projectCell(project,'language'));
+      const actions=document.createElement('td');const group=document.createElement('div');group.className='dc-project-row-actions';
+      const edit=document.createElement('button');edit.type='button';edit.className='btn outline';edit.textContent='Edit';
+      edit.addEventListener('click',()=>{
+        projectField('dc-project-id').value=project.id;
+        projectField('dc-project-title').value=project.title||'';
+        projectField('dc-project-type').value=project.project_type||'Other';
+        projectField('dc-project-language').value=project.language||'Marathi';
+        projectField('dc-project-status').value=project.status||'In Development';
+        projectField('dc-project-release').value=project.release_date||'';
+        projectField('dc-project-poster').value=project.poster_url||'';
+        projectField('dc-project-synopsis').value=project.synopsis||'';
+        projectSave.textContent='Save Changes';projectCancel.hidden=false;
+        projectNotice('Editing: '+project.title);
+        projectForm.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+      const remove=document.createElement('button');remove.type='button';remove.className='btn outline';remove.textContent='Delete';
+      remove.addEventListener('click',async()=>{
+        if(!window.confirm('Delete project "'+project.title+'"? This cannot be undone.'))return;
+        remove.disabled=true;
+        const {error:deleteError}=await client.from('production_projects').delete().eq('id',project.id);
+        if(deleteError){projectNotice('Delete failed: '+deleteError.message,'error');remove.disabled=false;return;}
+        projectNotice('Project deleted.','ok');await loadProjects();await countRows('production_projects','dc-count-projects');
+      });
+      group.append(edit,remove);actions.appendChild(group);tr.appendChild(actions);body.appendChild(tr);
+    });
+    table.appendChild(body);projectList.replaceChildren(table);
+  }
+  projectForm.addEventListener('submit',async event=>{
+    event.preventDefault();projectSave.disabled=true;
+    const id=projectField('dc-project-id').value;
+    const payload={
+      title:projectField('dc-project-title').value.trim(),
+      project_type:projectField('dc-project-type').value,
+      language:projectField('dc-project-language').value.trim()||'Marathi',
+      status:projectField('dc-project-status').value,
+      release_date:projectField('dc-project-release').value||null,
+      poster_url:projectField('dc-project-poster').value.trim()||null,
+      synopsis:projectField('dc-project-synopsis').value.trim()||null,
+      updated_at:new Date().toISOString()
+    };
+    const result=id
+      ? await client.from('production_projects').update(payload).eq('id',id)
+      : await client.from('production_projects').insert(payload);
+    projectSave.disabled=false;
+    if(result.error){projectNotice('Save failed: '+result.error.message,'error');return;}
+    projectNotice(id?'Project updated successfully.':'Project added successfully.','ok');
+    resetProjectForm();await loadProjects();await countRows('production_projects','dc-count-projects');
+  });
+  projectCancel.addEventListener('click',resetProjectForm);
+  document.getElementById('dc-project-refresh').addEventListener('click',loadProjects);
+  const originalShowWorkspace=showWorkspace;
+  // Load project records whenever an authenticated admin opens the workspace.
+  const projectObserver=new MutationObserver(()=>{if(!workspace.hidden)loadProjects();});
+  projectObserver.observe(workspace,{attributes:true,attributeFilter:['hidden']});
+  projectNotice('Add a new production project.');
   client.auth.getSession().then(({data,error})=>{
     if(error){setStatus('Could not check the current session. Please refresh.','error');return;}
     verifySession(data.session);
