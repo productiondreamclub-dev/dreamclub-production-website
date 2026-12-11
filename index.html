@@ -584,7 +584,7 @@ this.value = "en";
 });
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 (function(){
   const SUPABASE_URL = 'https://ajziskdbkvtogyjbxctk.supabase.co';
@@ -794,4 +794,5 @@ const lang=document.getElementById('language');lang.addEventListener('change',()
 document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);let msg='DREAMCLUB PRODUCTION — '+form.dataset.form+' Enquiry%0A';for(const [k,v] of data.entries())msg+=encodeURIComponent(k+': '+v)+'%0A';const toast=form.querySelector('.toast');if(WHATSAPP_NUMBER.includes('X')){toast.textContent='Form preview complete. Add the official WhatsApp number in the website code to send enquiries.';toast.classList.add('show');return;}window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+msg,'_blank');toast.textContent='WhatsApp opened with your enquiry details. Please press Send in WhatsApp.';toast.classList.add('show');form.reset();}));
 
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </body></html>
