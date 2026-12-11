@@ -237,7 +237,7 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
       columns.forEach(c=>{const td=document.createElement('td');td.textContent=row[c[0]]==null?'—':String(row[c[0]]);line.appendChild(td);});
       const actionCell=document.createElement('td');const actionBox=document.createElement('div');actionBox.className='dc-row-actions';
       const statusSelect=document.createElement('select');statusSelect.className='dc-status-select';statusSelect.setAttribute('aria-label','Update status for '+(row.full_name||row.brand_name||row.name||'this enquiry'));
-      ['Pending','Under Review','Shortlisted','Approved','Rejected','Contacted','Selected','On Hold','Closed'].forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;if((row.status||'Pending')===value)option.selected=true;statusSelect.appendChild(option);});
+      const statusOptions=['Pending','Under Review','Shortlisted','Approved','Rejected','Contacted','Selected','On Hold','Closed'];if(row.status&&!statusOptions.includes(row.status))statusOptions.unshift(row.status);statusOptions.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;if((row.status||'Pending')===value)option.selected=true;statusSelect.appendChild(option);});
       const saveStatus=document.createElement('button');saveStatus.type='button';saveStatus.className='btn outline small';saveStatus.textContent='Save Status';
       const statusFeedback=document.createElement('span');statusFeedback.className='dc-inline-feedback';
       saveStatus.addEventListener('click',async()=>{
