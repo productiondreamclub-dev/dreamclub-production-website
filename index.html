@@ -585,100 +585,7 @@ this.value = "en";
 </script>
 
 
-<script>
-(function(){
-  const SUPABASE_URL = 'https://ajziskdbkvtogyjbxctk.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RwqcpnvKi1KvgUxi_DgFaA_F2vr6WSx';
-  const statusEl = document.getElementById('dc-auth-status');
-  const loginForm = document.getElementById('dc-login-form');
-  const workspace = document.getElementById('dc-admin-workspace');
-  if (!statusEl || !loginForm) return;
-  if (!window.supabase || !window.supabase.createClient) {
-    statusEl.textContent = 'Secure login could not load. Please refresh and try again.';
-    statusEl.classList.add('error'); return;
-  }
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
-  const setStatus = (message, type) => { statusEl.textContent = message; statusEl.className = 'dc-status' + (type ? ' '+type : ''); };
-  const showWorkspace = (user) => {
-    loginForm.hidden = true; workspace.hidden = false;
-    document.getElementById('dc-admin-identity').textContent = user.email || 'Administrator';
-    setStatus('Authenticated. Admin permissions verified.', 'ok');
-    loadRecords();
-  };
-  const showLogin = () => { workspace.hidden = true; loginForm.hidden = false; };
-  async function verifySession(session) {
-    if (!session) { showLogin(); setStatus('Enter your admin email and password to continue.'); return; }
-    const role = session.user && session.user.app_metadata && session.user.app_metadata.role;
-    if (role !== 'admin') {
-      await client.auth.signOut();
-      showLogin(); setStatus('Access denied. This account does not have the admin role.', 'error'); return;
-    }
-    showWorkspace(session.user);
-  }
-  loginForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const button = document.getElementById('dc-login-button');
-    button.disabled = true; button.textContent = 'Signing in…';
-    setStatus('Verifying credentials and administrator permissions…');
-    const email = document.getElementById('dc-admin-email').value.trim();
-    const password = document.getElementById('dc-admin-password').value;
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
-    button.disabled = false; button.textContent = 'Secure Admin Login';
-    if (error) { setStatus(error.message || 'Login failed. Check your email and password.', 'error'); return; }
-    await verifySession(data.session);
-  });
-  document.getElementById('dc-logout-button').addEventListener('click', async () => {
-    await client.auth.signOut(); showLogin(); loginForm.reset(); setStatus('You have signed out securely.', 'ok');
-  });
-  document.getElementById('dc-refresh-button').addEventListener('click', loadRecords);
-  async function countRows(table, elementId) {
-    const { count, error } = await client.from(table).select('id', { count:'exact', head:true });
-    document.getElementById(elementId).textContent = error ? '—' : String(count ?? 0);
-    if (error) console.warn('Count query failed for '+table, error.message);
-  }
-  function makeTable(title, rows, columns) {
-    const section = document.createElement('section'); section.className = 'dc-record-group';
-    const heading = document.createElement('h4'); heading.textContent = title; section.appendChild(heading);
-    if (!rows || !rows.length) { const empty=document.createElement('p'); empty.className='notice'; empty.textContent='No records yet.'; section.appendChild(empty); return section; }
-    const table=document.createElement('table'); table.className='dc-record-table';
-    const thead=document.createElement('thead'); const tr=document.createElement('tr');
-    columns.forEach(c=>{const th=document.createElement('th');th.textContent=c[1];tr.appendChild(th);});
-    thead.appendChild(tr);table.appendChild(thead);
-    const tbody=document.createElement('tbody');
-    rows.forEach(row=>{const line=document.createElement('tr');columns.forEach(c=>{const td=document.createElement('td');td.textContent=row[c[0]]==null?'—':String(row[c[0]]);line.appendChild(td);});tbody.appendChild(line);});
-    table.appendChild(tbody);section.appendChild(table);return section;
-  }
-  async function loadRecords() {
-    const host=document.getElementById('dc-admin-records'); host.textContent='Loading records…';
-    const specs=[
-      ['Audition applications','auditions','full_name,phone,email,role_applied,status,created_at',[['full_name','Name'],['phone','Phone'],['role_applied','Role'],['status','Status']]],
-      ['Sponsor enquiries','sponsors','brand_name,contact_person,email,sponsorship_amount,status,created_at',[['brand_name','Brand'],['contact_person','Contact'],['email','Email'],['status','Status']]],
-      ['Investor enquiries','investors','name,company,email,investment_range,status,created_at',[['name','Name'],['company','Company'],['investment_range','Range'],['status','Status']]],
-      ['General enquiries','enquiries','name,contact,subject,status,created_at',[['name','Name'],['contact','Contact'],['subject','Subject'],['status','Status']]]
-    ];
-    const results=await Promise.all([
-      countRows('projects','dc-count-projects'),countRows('auditions','dc-count-auditions'),
-      countRows('sponsors','dc-count-sponsors'),countRows('investors','dc-count-investors')
-    ]);
-    host.replaceChildren();
-    for (const spec of specs) {
-      const {data,error}=await client.from(spec[1]).select(spec[2]).order('created_at',{ascending:false}).limit(10);
-      if(error){const p=document.createElement('p');p.className='notice';p.textContent=spec[0]+': '+error.message;host.appendChild(p);}
-      else host.appendChild(makeTable(spec[0],data,spec[3]));
-    }
-  }
-  client.auth.getSession().then(({data,error})=>{
-    if(error){setStatus('Could not check the current session. Please refresh.','error');return;}
-    verifySession(data.session);
-  });
-  client.auth.onAuthStateChange((event, session)=>{
-    if(event==='SIGNED_OUT') showLogin();
-    if(event==='TOKEN_REFRESHED' && session) verifySession(session);
-  });
-})();
-</script>\n</body>
+\n</body>
 </html>
 
 <html lang="en">
@@ -795,4 +702,98 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  const SUPABASE_URL = 'https://ajziskdbkvtogyjbxctk.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RwqcpnvKi1KvgUxi_DgFaA_F2vr6WSx';
+  const statusEl = document.getElementById('dc-auth-status');
+  const loginForm = document.getElementById('dc-login-form');
+  const workspace = document.getElementById('dc-admin-workspace');
+  if (!statusEl || !loginForm) return;
+  if (!window.supabase || !window.supabase.createClient) {
+    statusEl.textContent = 'Secure login could not load. Please refresh and try again.';
+    statusEl.classList.add('error'); return;
+  }
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  const setStatus = (message, type) => { statusEl.textContent = message; statusEl.className = 'dc-status' + (type ? ' '+type : ''); };
+  const showWorkspace = (user) => {
+    loginForm.hidden = true; workspace.hidden = false;
+    document.getElementById('dc-admin-identity').textContent = user.email || 'Administrator';
+    setStatus('Authenticated. Admin permissions verified.', 'ok');
+    loadRecords();
+  };
+  const showLogin = () => { workspace.hidden = true; loginForm.hidden = false; };
+  async function verifySession(session) {
+    if (!session) { showLogin(); setStatus('Enter your admin email and password to continue.'); return; }
+    const role = session.user && session.user.app_metadata && session.user.app_metadata.role;
+    if (role !== 'admin') {
+      await client.auth.signOut();
+      showLogin(); setStatus('Access denied. This account does not have the admin role.', 'error'); return;
+    }
+    showWorkspace(session.user);
+  }
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = document.getElementById('dc-login-button');
+    button.disabled = true; button.textContent = 'Signing in…';
+    setStatus('Verifying credentials and administrator permissions…');
+    const email = document.getElementById('dc-admin-email').value.trim();
+    const password = document.getElementById('dc-admin-password').value;
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    button.disabled = false; button.textContent = 'Secure Admin Login';
+    if (error) { setStatus(error.message || 'Login failed. Check your email and password.', 'error'); return; }
+    await verifySession(data.session);
+  });
+  document.getElementById('dc-logout-button').addEventListener('click', async () => {
+    await client.auth.signOut(); showLogin(); loginForm.reset(); setStatus('You have signed out securely.', 'ok');
+  });
+  document.getElementById('dc-refresh-button').addEventListener('click', loadRecords);
+  async function countRows(table, elementId) {
+    const { count, error } = await client.from(table).select('id', { count:'exact', head:true });
+    document.getElementById(elementId).textContent = error ? '—' : String(count ?? 0);
+    if (error) console.warn('Count query failed for '+table, error.message);
+  }
+  function makeTable(title, rows, columns) {
+    const section = document.createElement('section'); section.className = 'dc-record-group';
+    const heading = document.createElement('h4'); heading.textContent = title; section.appendChild(heading);
+    if (!rows || !rows.length) { const empty=document.createElement('p'); empty.className='notice'; empty.textContent='No records yet.'; section.appendChild(empty); return section; }
+    const table=document.createElement('table'); table.className='dc-record-table';
+    const thead=document.createElement('thead'); const tr=document.createElement('tr');
+    columns.forEach(c=>{const th=document.createElement('th');th.textContent=c[1];tr.appendChild(th);});
+    thead.appendChild(tr);table.appendChild(thead);
+    const tbody=document.createElement('tbody');
+    rows.forEach(row=>{const line=document.createElement('tr');columns.forEach(c=>{const td=document.createElement('td');td.textContent=row[c[0]]==null?'—':String(row[c[0]]);line.appendChild(td);});tbody.appendChild(line);});
+    table.appendChild(tbody);section.appendChild(table);return section;
+  }
+  async function loadRecords() {
+    const host=document.getElementById('dc-admin-records'); host.textContent='Loading records…';
+    const specs=[
+      ['Audition applications','auditions','full_name,phone,email,role_applied,status,created_at',[['full_name','Name'],['phone','Phone'],['role_applied','Role'],['status','Status']]],
+      ['Sponsor enquiries','sponsors','brand_name,contact_person,email,sponsorship_amount,status,created_at',[['brand_name','Brand'],['contact_person','Contact'],['email','Email'],['status','Status']]],
+      ['Investor enquiries','investors','name,company,email,investment_range,status,created_at',[['name','Name'],['company','Company'],['investment_range','Range'],['status','Status']]],
+      ['General enquiries','enquiries','name,contact,subject,status,created_at',[['name','Name'],['contact','Contact'],['subject','Subject'],['status','Status']]]
+    ];
+    const results=await Promise.all([
+      countRows('projects','dc-count-projects'),countRows('auditions','dc-count-auditions'),
+      countRows('sponsors','dc-count-sponsors'),countRows('investors','dc-count-investors')
+    ]);
+    host.replaceChildren();
+    for (const spec of specs) {
+      const {data,error}=await client.from(spec[1]).select(spec[2]).order('created_at',{ascending:false}).limit(10);
+      if(error){const p=document.createElement('p');p.className='notice';p.textContent=spec[0]+': '+error.message;host.appendChild(p);}
+      else host.appendChild(makeTable(spec[0],data,spec[3]));
+    }
+  }
+  client.auth.getSession().then(({data,error})=>{
+    if(error){setStatus('Could not check the current session. Please refresh.','error');return;}
+    verifySession(data.session);
+  });
+  client.auth.onAuthStateChange((event, session)=>{
+    if(event==='SIGNED_OUT') showLogin();
+    if(event==='TOKEN_REFRESHED' && session) verifySession(session);
+  });
+})();
+</script>
 </body></html>
