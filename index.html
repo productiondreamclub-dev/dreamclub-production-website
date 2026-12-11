@@ -144,9 +144,9 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
     statusEl.classList.add('error'); return;
   }
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  window.dcSupabaseClient = client;
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
+  window.dcSupabaseClient = client;
   const setStatus = (message, type) => { statusEl.textContent = message; statusEl.className = 'dc-status' + (type ? ' '+type : ''); };
   const showWorkspace = (user) => {
     loginForm.hidden = true; workspace.hidden = false;
