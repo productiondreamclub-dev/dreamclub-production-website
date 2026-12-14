@@ -91,6 +91,20 @@
 .team-showcase>.team-feature-card:first-child{min-height:430px;padding:30px 20px}
 .team-showcase>.team-feature-card:first-child .team-photo-large{width:220px;height:220px;max-width:72vw;border-radius:50%;border:5px solid var(--gold);margin-bottom:26px}
 @media(max-width:560px){.team-showcase>.team-feature-card:first-child{min-height:430px;padding:28px 18px}}
+
+/* Compact Creative Team cards and consistent circular portraits */
+.team-showcase>.team-feature-card{min-height:430px;padding:28px 20px}
+.team-showcase>.team-feature-card .team-photo-large{width:220px;height:220px;max-width:72vw;border-radius:50%;border:5px solid var(--gold);object-fit:cover;object-position:center 20%;margin:0 auto 24px;image-rendering:auto}
+.team-showcase>.team-feature-card h3{margin:0 0 14px}
+.team-showcase>.team-feature-card p{margin:0}
+.team-showcase>.crew-feature-card{min-height:300px;padding:24px 18px}
+.team-showcase>.crew-feature-card .team-crew-icon{width:112px;height:112px;font-size:40px;margin:0 auto 18px}
+@media(max-width:560px){
+ .team-showcase>.team-feature-card{min-height:400px;padding:24px 16px}
+ .team-showcase>.team-feature-card .team-photo-large{width:210px;height:210px;max-width:70vw}
+ .team-showcase>.crew-feature-card{min-height:270px;padding:22px 16px}
+ .team-showcase>.crew-feature-card .team-crew-icon{width:100px;height:100px;font-size:36px}
+}
 </style>
 </head>
 <body>
