@@ -119,6 +119,10 @@
  #team .team-showcase>.crew-feature-card{min-height:245px!important;padding:18px 14px!important}
  #team .team-showcase>.crew-feature-card .team-crew-icon{width:88px!important;height:88px!important}
 }
+
+/* Make sponsor deletion immediately visible on narrow screens */
+.dc-sponsor-delete-cell{min-width:84px;position:sticky;left:0;background:#111;z-index:1}
+.dc-sponsor-delete-cell .btn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -308,12 +312,28 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
     toolbar.append(search,exportButton);section.appendChild(toolbar);
     const table=document.createElement('table'); table.className='dc-record-table';
     const thead=document.createElement('thead'); const tr=document.createElement('tr');
+    if(title==='Sponsor enquiries'){const th=document.createElement('th');th.textContent='Delete';tr.appendChild(th);}
     columns.forEach(c=>{const th=document.createElement('th');th.textContent=c[1];tr.appendChild(th);});
     const actionHead=document.createElement('th');actionHead.textContent='Manage';tr.appendChild(actionHead);
     thead.appendChild(tr);table.appendChild(thead);
     const tbody=document.createElement('tbody');
     rows.forEach(row=>{
       const line=document.createElement('tr');line.dataset.search=columns.map(c=>row[c[0]]==null?'':String(row[c[0]])).join(' ').toLowerCase();
+      if(title==='Sponsor enquiries'){
+        const deleteCell=document.createElement('td');deleteCell.className='dc-sponsor-delete-cell';
+        const deleteButton=document.createElement('button');deleteButton.type='button';deleteButton.className='btn outline small';deleteButton.textContent='Delete';
+        const deleteFeedback=document.createElement('span');deleteFeedback.className='dc-inline-feedback';
+        deleteButton.addEventListener('click',async()=>{
+          const label=row.brand_name||'this sponsor enquiry';
+          if(!window.confirm('Permanently delete the complete sponsor enquiry for "'+label+'"? This cannot be undone.'))return;
+          deleteButton.disabled=true;deleteButton.textContent='Deleting…';deleteFeedback.textContent='';
+          const {error}=await client.from('sponsors').delete().eq('id',row.id);
+          if(error){deleteFeedback.textContent='Delete failed: '+error.message;deleteFeedback.classList.add('error');deleteButton.disabled=false;deleteButton.textContent='Delete';return;}
+          line.remove();await countRows('sponsors','dc-count-sponsors');
+          const note=section.querySelector('.notice');if(note){note.textContent='Showing '+tbody.querySelectorAll('tr').length+' most recent records (maximum 100).';}
+        });
+        deleteCell.append(deleteButton,deleteFeedback);line.appendChild(deleteCell);
+      }
       columns.forEach(c=>{const td=document.createElement('td');td.textContent=row[c[0]]==null?'—':String(row[c[0]]);line.appendChild(td);});
       const actionCell=document.createElement('td');const actionBox=document.createElement('div');actionBox.className='dc-row-actions';
       const statusSelect=document.createElement('select');statusSelect.className='dc-status-select';statusSelect.setAttribute('aria-label','Update status for '+(row.full_name||row.brand_name||row.name||'this enquiry'));
@@ -328,21 +348,6 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
         else{statusFeedback.textContent='Saved';statusFeedback.classList.remove('error');row.status=statusSelect.value;}
       });
       actionBox.append(statusSelect,saveStatus,statusFeedback);
-      if(title==='Sponsor enquiries'){
-        const deleteButton=document.createElement('button');deleteButton.type='button';deleteButton.className='btn outline small';deleteButton.textContent='Delete Enquiry';
-        const deleteFeedback=document.createElement('span');deleteFeedback.className='dc-inline-feedback';
-        deleteButton.addEventListener('click',async()=>{
-          const label=row.brand_name||'this sponsor enquiry';
-          if(!window.confirm('Permanently delete the complete sponsor enquiry for "'+label+'"? This cannot be undone.'))return;
-          deleteButton.disabled=true;deleteButton.textContent='Deleting…';deleteFeedback.textContent='';
-          const {error}=await client.from('sponsors').delete().eq('id',row.id);
-          if(error){deleteFeedback.textContent='Delete failed: '+error.message;deleteFeedback.classList.add('error');deleteButton.disabled=false;deleteButton.textContent='Delete Enquiry';return;}
-          deleteFeedback.textContent='Deleted';deleteFeedback.classList.remove('error');line.remove();
-          await countRows('sponsors','dc-count-sponsors');
-          const note=section.querySelector('.notice');if(note){const remaining=tbody.querySelectorAll('tr').length;note.textContent='Showing '+remaining+' most recent records (maximum 100).';}
-        });
-        actionBox.append(deleteButton,deleteFeedback);
-      }
       const recipient=(row.email||((row.contact||'').includes('@')?row.contact:'')||'').trim();
       if(recipient){const mail=document.createElement('a');mail.className='btn outline small';mail.textContent='Draft Email';mail.href='mailto:'+encodeURIComponent(recipient)+'?subject='+encodeURIComponent('DREAMCLUB PRODUCTION – '+title+' update')+'&body='+encodeURIComponent('Hello '+(row.full_name||row.contact_person||row.name||'there')+',\\n\\nThank you for contacting DREAMCLUB PRODUCTION.\\n\\nYour current enquiry status: '+(row.status||'Pending')+'.\\n\\nOur team will contact you with further updates.\\n\\nRegards,\\nDREAMCLUB PRODUCTION\\nproductiondreamclub@gmail.com');actionBox.appendChild(mail);}
       actionCell.appendChild(actionBox);line.appendChild(actionCell);tbody.appendChild(line);
