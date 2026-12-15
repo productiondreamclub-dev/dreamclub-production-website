@@ -123,6 +123,20 @@
 /* Make sponsor deletion immediately visible on narrow screens */
 .dc-sponsor-delete-cell{min-width:84px;position:sticky;left:0;background:#111;z-index:1}
 .dc-sponsor-delete-cell .btn{white-space:nowrap}
+
+/* Sponsor enquiries: compact mobile cards with a clearly visible delete action */
+.dc-sponsor-table th:last-child,.dc-sponsor-table td:last-child{display:none}
+@media(max-width:700px){
+ .dc-sponsor-table{display:block;width:100%;min-width:0;border:0}
+ .dc-sponsor-table thead{display:none}
+ .dc-sponsor-table tbody{display:block;width:100%}
+ .dc-sponsor-table tbody tr{display:flex;flex-direction:column;gap:9px;width:100%;box-sizing:border-box;padding:16px;margin:12px 0 20px;border:1px solid var(--gold);border-radius:12px;background:#171717}
+ .dc-sponsor-table tbody td{display:block;width:100%;box-sizing:border-box;padding:5px 8px;border:0;overflow-wrap:anywhere;font-size:15px}
+ .dc-sponsor-table tbody td:first-child{order:-1;padding:0 0 8px}
+ .dc-sponsor-table .dc-sponsor-delete-cell .btn{display:block;width:100%;padding:12px 16px;font-size:16px}
+ .dc-sponsor-table .dc-sponsor-delete-cell .dc-inline-feedback{display:block}
+ .dc-sponsor-table tbody td:not(:first-child)::before{content:attr(data-label);display:block;margin-bottom:3px;color:var(--gold2);font-size:13px;font-weight:700}
+}
 </style>
 </head>
 <body>
@@ -310,7 +324,7 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
     const search=document.createElement('input');search.type='search';search.className='dc-record-search';search.placeholder='Search '+title.toLowerCase()+'…';search.setAttribute('aria-label','Search '+title);
     const exportButton=document.createElement('button');exportButton.type='button';exportButton.className='btn outline small';exportButton.textContent='Export CSV';
     toolbar.append(search,exportButton);section.appendChild(toolbar);
-    const table=document.createElement('table'); table.className='dc-record-table';
+    const table=document.createElement('table'); table.className='dc-record-table'+(title==='Sponsor enquiries'?' dc-sponsor-table':'');
     const thead=document.createElement('thead'); const tr=document.createElement('tr');
     if(title==='Sponsor enquiries'){const th=document.createElement('th');th.textContent='Delete';tr.appendChild(th);}
     columns.forEach(c=>{const th=document.createElement('th');th.textContent=c[1];tr.appendChild(th);});
@@ -334,7 +348,7 @@ document.querySelectorAll('form[data-form]').forEach(form=>form.addEventListener
         });
         deleteCell.append(deleteButton,deleteFeedback);line.appendChild(deleteCell);
       }
-      columns.forEach(c=>{const td=document.createElement('td');td.textContent=row[c[0]]==null?'—':String(row[c[0]]);line.appendChild(td);});
+      columns.forEach(c=>{const td=document.createElement('td');td.textContent=row[c[0]]==null?'—':String(row[c[0]]);if(title==='Sponsor enquiries')td.dataset.label=c[1];line.appendChild(td);});
       const actionCell=document.createElement('td');const actionBox=document.createElement('div');actionBox.className='dc-row-actions';
       const statusSelect=document.createElement('select');statusSelect.className='dc-status-select';statusSelect.setAttribute('aria-label','Update status for '+(row.full_name||row.brand_name||row.name||'this enquiry'));
       const statusOptions=['Pending','Under Review','Shortlisted','Approved','Rejected','Contacted','Selected','On Hold','Closed'];if(row.status&&!statusOptions.includes(row.status))statusOptions.unshift(row.status);statusOptions.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;if((row.status||'Pending')===value)option.selected=true;statusSelect.appendChild(option);});
